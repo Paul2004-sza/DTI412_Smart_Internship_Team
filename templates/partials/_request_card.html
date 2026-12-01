@@ -1,0 +1,28 @@
+<article class="card req {{ r.status }}" data-search="{{ r.company_name|lower }} {{ r.position|lower }} {{ r.student.get_full_name|lower }} {{ r.student.username|lower }} {{ r.student.student_id|default:''|lower }}">
+  <div class="top-row">
+    <div>
+      <h3><a href="{{ r.get_absolute_url }}">{{ r.position }}</a></h3>
+      <div>{{ r.company_name }}</div>
+    </div>
+    {% include "partials/_stamp.html" with status=r.status label=r.get_status_display %}
+  </div>
+  <div class="meta">
+    {% if staff %}<span><svg class="i"><use href="#i-user"/></svg> {{ r.student.display_name }}{% if r.student.student_id %} · {{ r.student.student_id }}{% endif %}</span>{% endif %}
+    <span><svg class="i"><use href="#i-clock"/></svg> {{ r.duration_weeks }} weeks</span>
+    <span>Sent {{ r.created_at|date:"j M Y" }}</span>
+  </div>
+  {% if r.reviewer_comment %}<div class="note"><strong>{{ r.reviewed_by.display_name|default:"Lecturer" }}:</strong> {{ r.reviewer_comment|truncatechars:120 }}</div>{% endif %}
+  <div class="actions">
+    <a class="btn sm" href="{{ r.get_absolute_url }}">View details</a>
+    {% if staff and r.is_pending %}
+    <form method="post" action="{% url 'request_review' r.pk %}" data-confirm="Approve this request?" data-confirm-title="Approve request" data-confirm-tone="ok">
+      {% csrf_token %}<input type="hidden" name="decision" value="approved"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="btn sm ok" type="submit"><svg class="i"><use href="#i-check"/></svg> Approve</button>
+    </form>
+    <form method="post" action="{% url 'request_review' r.pk %}" data-confirm="Reject this request? Add a reason on the detail page if the student needs one." data-confirm-title="Reject request" data-confirm-tone="bad">
+      {% csrf_token %}<input type="hidden" name="decision" value="rejected"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="btn sm bad" type="submit"><svg class="i"><use href="#i-x"/></svg> Reject</button>
+    </form>
+    {% endif %}
+  </div>
+</article>
