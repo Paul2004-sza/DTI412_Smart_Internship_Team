@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Requests{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% if is_staff_view %}All internship requests{% else %}My internship requests{% endif %}</h1>
+  <p class="muted">{% if is_staff_view %}Filter by status or search by student, company or position.{% else %}Track each request from submission to decision.{% endif %}</p></div>
+  {% if user.role == "Student" %}<a class="btn primary" href="{% url 'request_create' %}"><svg class="i"><use href="#i-plus"/></svg> New request</a>{% endif %}</div>
+<div class="toolbar">
+  <label class="search"><span class="sr">Search requests</span><svg class="i"><use href="#i-search"/></svg><input class="input" type="search" placeholder="Search requests" data-filter="#req-grid"></label>
+  <div class="chips">
+    <a class="chip {% if not active_status %}on{% endif %}" href="{% url 'request_list' %}">All<em>{{ stats.total }}</em></a>
+    <a class="chip {% if active_status == 'pending' %}on{% endif %}" href="?status=pending">Pending<em>{{ stats.pending }}</em></a>
+    <a class="chip {% if active_status == 'approved' %}on{% endif %}" href="?status=approved">Approved<em>{{ stats.approved }}</em></a>
+    <a class="chip {% if active_status == 'rejected' %}on{% endif %}" href="?status=rejected">Rejected<em>{{ stats.rejected }}</em></a>
+  </div>
+</div>
+{% if requests %}
+<div class="grid g2" id="req-grid">{% for r in requests %}{% include "partials/_request_card.html" with staff=is_staff_view %}{% endfor %}</div>
+<div class="card empty" data-filter-empty hidden><h3>No matches</h3><p>Try a different search term.</p></div>
+{% else %}
+<div class="card empty"><h3>No requests here</h3>
+  <p>{% if active_status %}Nothing has the “{{ active_status }}” status.{% elif user.role == "Student" %}You haven’t submitted any requests yet.{% else %}Students haven’t submitted any requests yet.{% endif %}</p>
+  {% if user.role == "Student" %}<a class="btn primary" href="{% url 'request_create' %}">Create a request</a>{% endif %}</div>
+{% endif %}
+{% endblock %}

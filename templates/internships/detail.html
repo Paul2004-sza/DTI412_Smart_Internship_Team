@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ req.position }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><a class="small" href="{% url 'request_list' %}">← Back to requests</a><h1>{{ req.position }}</h1><p class="muted">{{ req.company_name }}</p></div>
+  {% include "partials/_stamp.html" with status=req.status label=req.get_status_display big=True %}
+</div>
+<div class="grid g2">
+  <section class="card">
+    <h2>Progress</h2>
+    <ol class="steps">
+      <li class="done">Submitted</li>
+      <li class="done">In review</li>
+      <li class="{% if not req.is_pending %}done {% if req.status == 'approved' %}ok{% else %}bad{% endif %}{% endif %}">{% if req.is_pending %}Decision{% else %}{{ req.get_status_display }}{% endif %}</li>
+    </ol>
+    <dl class="dl mt">
+      <dt>Student</dt><dd>{{ req.student.display_name }}{% if req.student.student_id %} · {{ req.student.student_id }}{% endif %}</dd>
+      <dt>Faculty</dt><dd>{{ req.student.faculty|default:"—" }}</dd>
+      <dt>Start date</dt><dd>{{ req.start_date|date:"j F Y"|default:"Not set" }}</dd>
+      <dt>Duration</dt><dd>{{ req.duration_weeks }} weeks</dd>
+      <dt>Submitted</dt><dd>{{ req.created_at|date:"j M Y, H:i" }}</dd>
+      {% if req.reviewed_at %}<dt>Reviewed</dt><dd>{{ req.reviewed_at|date:"j M Y, H:i" }} by {{ req.reviewed_by.display_name|default:"—" }}</dd>{% endif %}
+    </dl>
+    {% if req.description %}<h3 class="mt">Description</h3><p>{{ req.description|linebreaksbr }}</p>{% endif %}
+    {% if req.reviewer_comment %}<div class="note"><strong>Lecturer feedback:</strong> {{ req.reviewer_comment }}</div>{% endif %}
+    {% if can_edit %}
+    <div class="mt" style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <a class="btn" href="{% url 'request_edit' req.pk %}"><svg class="i"><use href="#i-edit"/></svg> Edit</a>
+      <form method="post" action="{% url 'request_delete' req.pk %}" data-confirm="This permanently removes your request." data-confirm-title="Withdraw request" data-confirm-tone="bad">
+        {% csrf_token %}<button class="btn bad" type="submit">Withdraw request</button></form>
+    </div>{% endif %}
+  </section>
+
+  {% if can_review %}
+  <section class="card">
+    <h2>Your decision</h2>
+    <form method="post" action="{% url 'request_review' req.pk %}" data-confirm="Send this decision to the student?" data-confirm-title="Confirm decision">
+      {% csrf_token %}
+      <div class="field"><label for="comment">Feedback for the student (optional)</label>
+        <textarea id="comment" name="comment" rows="5" class="input" placeholder="Explain your decision or suggest next steps">{{ req.reviewer_comment }}</textarea></div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn ok" type="submit" name="decision" value="approved"><svg class="i"><use href="#i-check"/></svg> Approve</button>
+        <button class="btn bad" type="submit" name="decision" value="rejected"><svg class="i"><use href="#i-x"/></svg> Reject</button>
+        {% if not req.is_pending %}<button class="btn" type="submit" name="decision" value="pending">Reopen</button>{% endif %}
+      </div>
+    </form>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

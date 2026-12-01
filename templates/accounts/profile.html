@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Your profile</h1><p class="muted">How you appear to lecturers and administrators.</p></div>
+  <a class="btn" href="{% url 'profile_edit' %}"><svg class="i"><use href="#i-edit"/></svg> Edit profile</a></div>
+<div class="card" style="max-width:720px">
+  <div style="display:flex;gap:1.25rem;align-items:center;margin-bottom:1.5rem">
+    <span class="avatar lg">{{ profile_user.initials }}</span>
+    <div><h2 style="margin:0">{{ profile_user.display_name }}</h2><span class="tag {{ profile_user.role }}">{{ profile_user.role }}</span></div>
+  </div>
+  <dl class="dl">
+    <dt>Username</dt><dd>{{ profile_user.username }}</dd>
+    <dt>Email</dt><dd>{{ profile_user.email|default:"—" }}</dd>
+    <dt>Student ID</dt><dd>{{ profile_user.student_id|default:"—" }}</dd>
+    <dt>Faculty</dt><dd>{{ profile_user.faculty|default:"—" }}</dd>
+    <dt>Role</dt><dd>{{ profile_user.role }}</dd>
+    <dt>Member since</dt><dd>{{ profile_user.date_joined|date:"j F Y" }}</dd>
+  </dl>
+</div>
+{% endblock %}

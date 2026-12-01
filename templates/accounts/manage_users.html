@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Manage users{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Manage users</h1><p class="muted">Assign roles. Changes take effect on the user’s next page load.</p></div>
+  <a class="btn" href="{% url 'admin:accounts_customuser_changelist' %}"><svg class="i"><use href="#i-shield"/></svg> Open Django admin</a></div>
+<div class="toolbar"><label class="search"><span class="sr">Search users</span><svg class="i"><use href="#i-search"/></svg><input class="input" type="search" placeholder="Search by name, username or student ID" data-filter="#users"></label></div>
+<div class="card" style="padding:.25rem 1.25rem"><ul class="list" id="users">
+  {% for u in users %}
+  <li data-search="{{ u.username|lower }} {{ u.get_full_name|lower }} {{ u.student_id|default:''|lower }} {{ u.email|lower }}">
+    <span style="display:flex;gap:.75rem;align-items:center"><span class="avatar">{{ u.initials }}</span><span><strong>{{ u.display_name }}</strong><br><span class="muted small">@{{ u.username }}{% if u.student_id %} · {{ u.student_id }}{% endif %}</span></span></span>
+    {% if u == user or u.is_superuser %}
+      <span class="tag {{ u.role }}">{{ u.role }}{% if u == user %} (you){% endif %}</span>
+    {% else %}
+    <form method="post" action="{% url 'change_role' u.pk %}" style="display:flex;gap:.5rem">
+      {% csrf_token %}
+      <select name="role" class="input" style="width:auto" aria-label="Role for {{ u.username }}">{% for r in roles %}<option value="{{ r }}" {% if u.role == r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+      <button class="btn sm primary" type="submit">Save</button>
+    </form>
+    {% endif %}
+  </li>{% endfor %}
+</ul></div>
+<div class="card empty" data-filter-empty hidden><h3>No users match</h3></div>
+{% endblock %}

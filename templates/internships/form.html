@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == "edit" %}Edit request{% else %}New request{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% if mode == "edit" %}Edit request{% else %}New internship request{% endif %}</h1>
+  <p class="muted">A lecturer reviews every request. You can edit or withdraw it while it’s pending.</p></div></div>
+<form method="post" class="card" style="max-width:680px" novalidate>
+  {% csrf_token %}
+  {% include "partials/_field.html" with field=form.company_name %}
+  {% include "partials/_field.html" with field=form.position %}
+  {% include "partials/_field.html" with field=form.description %}
+  <div class="row2">{% include "partials/_field.html" with field=form.start_date %}{% include "partials/_field.html" with field=form.duration_weeks %}</div>
+  <button class="btn primary" type="submit">{% if mode == "edit" %}Save changes{% else %}Submit request{% endif %}</button>
+  <a class="btn" href="{% if req %}{{ req.get_absolute_url }}{% else %}{% url 'request_list' %}{% endif %}">Cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "auth_base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<h2>Create your student account</h2>
+<p class="muted">Lecturer and admin roles are assigned by an administrator.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<p class="err">{{ form.non_field_errors }}</p>{% endif %}
+  <div class="row2">
+    {% include "partials/_field.html" with field=form.first_name %}
+    {% include "partials/_field.html" with field=form.last_name %}
+  </div>
+  {% include "partials/_field.html" with field=form.username %}
+  {% include "partials/_field.html" with field=form.email %}
+  <div class="row2">
+    {% include "partials/_field.html" with field=form.student_id %}
+    {% include "partials/_field.html" with field=form.faculty %}
+  </div>
+  {% include "partials/_field.html" with field=form.password1 %}
+  <div class="meter" id="meter" aria-hidden="true" style="margin-top:-.5rem"><i></i></div>
+  <p class="hint" id="meter-label" style="margin-bottom:1rem"></p>
+  {% include "partials/_field.html" with field=form.password2 %}
+  <button class="btn primary block" type="submit">Create account</button>
+</form>
+<p class="small muted" style="margin-top:1rem">Already registered? <a href="{% url 'login' %}">Sign in</a></p>
+{% endblock %}

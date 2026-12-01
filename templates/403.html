@@ -1,0 +1,10 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Access denied · InternDesk</title>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
+<body><div class="err-page"><div>
+  <div class="code">403</div>
+  <h1>Access denied</h1>
+  <p class="muted">Your role doesn’t have permission to open this page. If you think this is a mistake, ask an administrator to update your role.</p>
+  <a class="btn primary" href="{% url 'dashboard' %}">Back to dashboard</a>
+</div></div></body></html>

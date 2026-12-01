@@ -1,0 +1,48 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} · InternDesk</title>
+  <script>try{var t=localStorage.getItem("theme");if(!t&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% include "partials/_icons.html" %}
+{% include "partials/_messages.html" %}
+{% with page=request.resolver_match.url_name role=user.role %}
+<div class="shell">
+  <aside class="side" id="sidebar">
+    <div class="brand"><b>ID</b> InternDesk</div>
+    <nav class="nav" aria-label="Main">
+      <a href="{% url 'dashboard' %}" class="{% if page == 'dashboard' %}active{% endif %}"><svg class="i"><use href="#i-home"/></svg> Dashboard</a>
+      <a href="{% url 'request_list' %}" class="{% if page == 'request_list' or page == 'request_detail' or page == 'request_edit' %}active{% endif %}"><svg class="i"><use href="#i-list"/></svg> {% if role == 'Student' %}My requests{% else %}All requests{% endif %}</a>
+      {% if role == 'Student' %}<a href="{% url 'request_create' %}" class="{% if page == 'request_create' %}active{% endif %}"><svg class="i"><use href="#i-plus"/></svg> New request</a>{% endif %}
+      {% if role == 'Lecturer' or role == 'Admin' %}
+        <div class="group">Review</div>
+        <a href="{% url 'lecturer_dashboard' %}" class="{% if page == 'lecturer_dashboard' %}active{% endif %}"><svg class="i"><use href="#i-inbox"/></svg> Review queue</a>
+      {% endif %}
+      {% if role == 'Admin' %}
+        <div class="group">Administration</div>
+        <a href="{% url 'manage_users' %}" class="{% if page == 'manage_users' %}active{% endif %}"><svg class="i"><use href="#i-users"/></svg> Manage users</a>
+        <a href="{% url 'admin:index' %}"><svg class="i"><use href="#i-shield"/></svg> Django admin</a>
+      {% endif %}
+      <div class="group">Account</div>
+      <a href="{% url 'profile' %}" class="{% if page == 'profile' or page == 'profile_edit' %}active{% endif %}"><svg class="i"><use href="#i-user"/></svg> Profile</a>
+    </nav>
+    <div class="me"><span class="avatar">{{ user.initials }}</span><div><strong>{{ user.display_name }}</strong><small>{{ role }}</small></div></div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="icon-btn" id="menu-btn" type="button" aria-label="Open menu"><svg class="i"><use href="#i-menu"/></svg></button>
+      <span class="spacer"></span>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="i"><use href="#i-moon"/></svg></button>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn sm" type="submit"><svg class="i"><use href="#i-logout"/></svg> Log out</button></form>
+    </header>
+    <main class="page">{% block content %}{% endblock %}</main>
+  </div>
+</div>
+{% endwith %}
+{% include "partials/_confirm_dialog.html" %}
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Hello, {{ user.first_name|default:user.username }}</h1>
+  <p class="muted">{% if role == "Student" %}Here’s where your internship requests stand.{% elif role == "Lecturer" %}Requests waiting for your decision.{% else %}System overview and user controls.{% endif %}</p></div>
+  {% if role == "Student" %}<a class="btn primary" href="{% url 'request_create' %}"><svg class="i"><use href="#i-plus"/></svg> New request</a>{% endif %}
+  {% if role == "Lecturer" %}<a class="btn primary" href="{% url 'lecturer_dashboard' %}"><svg class="i"><use href="#i-inbox"/></svg> Open review queue</a>{% endif %}
+  {% if role == "Admin" %}<a class="btn primary" href="{% url 'manage_users' %}"><svg class="i"><use href="#i-users"/></svg> Manage users</a>{% endif %}
+</div>
+
+<div class="grid g4">
+  <div class="card stat accent-all"><span class="n" data-count="{{ stats.total }}">0</span><span class="l">{% if role == "Student" %}My requests{% else %}All requests{% endif %}</span></div>
+  <div class="card stat accent-wait"><span class="n" data-count="{{ stats.pending }}">0</span><span class="l">Pending</span></div>
+  <div class="card stat accent-ok"><span class="n" data-count="{{ stats.approved }}">0</span><span class="l">Approved</span></div>
+  <div class="card stat accent-bad"><span class="n" data-count="{{ stats.rejected }}">0</span><span class="l">Rejected</span></div>
+</div>
+
+{% if role == "Student" %}
+<div class="mt"><h2>My recent requests</h2>
+  {% if my_requests %}<div class="grid g2">{% for r in my_requests %}{% include "partials/_request_card.html" %}{% endfor %}</div>
+  <p class="mt"><a href="{% url 'request_list' %}">See all my requests</a></p>
+  {% else %}<div class="card empty"><h3>No requests yet</h3><p>Submit your first internship request to start the approval process.</p><a class="btn primary" href="{% url 'request_create' %}">Create a request</a></div>{% endif %}
+</div>
+
+{% elif role == "Lecturer" %}
+<div class="mt"><h2>Review queue</h2>
+  {% if queue %}<div class="grid g2">{% for r in queue %}{% include "partials/_request_card.html" with staff=True %}{% endfor %}</div>
+  {% else %}<div class="card empty"><h3>Nothing to review</h3><p>New student requests will appear here.</p></div>{% endif %}
+</div>
+
+{% else %}
+<div class="grid g2 mt">
+  <section class="card"><h2>Users by role</h2>
+    <ul class="list">
+      <li><span><span class="tag Student">Student</span></span><strong>{{ user_stats.students }}</strong></li>
+      <li><span><span class="tag Lecturer">Lecturer</span></span><strong>{{ user_stats.lecturers }}</strong></li>
+      <li><span><span class="tag Admin">Admin</span></span><strong>{{ user_stats.admins }}</strong></li>
+    </ul>
+    <p class="small muted" style="margin:.75rem 0 0">{{ user_stats.total }} accounts in total.</p>
+  </section>
+  <section class="card"><h2>Newest accounts</h2>
+    <ul class="list">{% for u in recent_users %}<li><span>{{ u.display_name }} <span class="muted small">@{{ u.username }}</span></span><span class="tag {{ u.role }}">{{ u.role }}</span></li>{% endfor %}</ul>
+  </section>
+</div>
+<div class="mt"><h2>Latest requests</h2>
+  {% if recent_requests %}<div class="grid g2">{% for r in recent_requests %}{% include "partials/_request_card.html" with staff=True %}{% endfor %}</div>
+  {% else %}<div class="card empty"><h3>No requests yet</h3></div>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

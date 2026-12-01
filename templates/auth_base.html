@@ -1,0 +1,26 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sign in{% endblock %} · InternDesk</title>
+  <script>try{var t=localStorage.getItem("theme");if(!t&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% include "partials/_icons.html" %}
+{% include "partials/_messages.html" %}
+<div class="auth">
+  <section class="auth-hero">
+    <div class="brand" style="padding:0"><b>ID</b> InternDesk</div>
+    <div>
+      <h1>From application to approval, in one place.</h1>
+      <p>Submit your internship request, follow its progress, and hear back from your lecturer without chasing paperwork.</p>
+      <ol class="steps"><li class="done">Submitted</li><li class="done">In review</li><li>Decision</li></ol>
+    </div>
+    <p class="small" style="margin:0">DTI412 · Smart Internship Management System</p>
+  </section>
+  <section class="auth-form"><div class="box">{% block content %}{% endblock %}</div></section>
+</div>
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

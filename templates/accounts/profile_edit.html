@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Edit profile{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Edit profile</h1><p class="muted">Username and role can’t be changed here.</p></div></div>
+<form method="post" class="card" style="max-width:640px" novalidate>
+  {% csrf_token %}
+  <div class="row2">{% include "partials/_field.html" with field=form.first_name %}{% include "partials/_field.html" with field=form.last_name %}</div>
+  {% include "partials/_field.html" with field=form.email %}
+  <div class="row2">{% include "partials/_field.html" with field=form.student_id %}{% include "partials/_field.html" with field=form.faculty %}</div>
+  <button class="btn primary" type="submit">Save changes</button> <a class="btn" href="{% url 'profile' %}">Cancel</a>
+</form>
+{% endblock %}

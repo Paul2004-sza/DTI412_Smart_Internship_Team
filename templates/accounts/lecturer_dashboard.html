@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Review queue{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Review queue (Lecturer)</h1><p class="muted">Oldest requests first. Open a request to leave feedback with your decision.</p></div></div>
+<div class="grid g4" style="margin-bottom:1.25rem">
+  <div class="card stat accent-wait"><span class="n" data-count="{{ stats.pending }}">0</span><span class="l">Waiting for review</span></div>
+  <div class="card stat accent-ok"><span class="n" data-count="{{ stats.approved }}">0</span><span class="l">Approved</span></div>
+  <div class="card stat accent-bad"><span class="n" data-count="{{ stats.rejected }}">0</span><span class="l">Rejected</span></div>
+</div>
+<div class="toolbar"><label class="search"><span class="sr">Search queue</span><svg class="i"><use href="#i-search"/></svg><input class="input" type="search" placeholder="Search by student, company or position" data-filter="#queue"></label></div>
+{% if queue %}
+<div class="grid g2" id="queue">{% for r in queue %}{% include "partials/_request_card.html" with staff=True %}{% endfor %}</div>
+<div class="card empty" data-filter-empty hidden><h3>No matches</h3><p>Try a different search term.</p></div>
+{% else %}<div class="card empty"><h3>Queue is clear</h3><p>No requests are waiting for review.</p></div>{% endif %}
+{% if recent %}<h2 class="mt">Recently decided</h2>
+<ul class="list card">{% for r in recent %}<li><span><a href="{{ r.get_absolute_url }}">{{ r.position }}</a> · {{ r.student.display_name }}</span>{% include "partials/_stamp.html" with status=r.status label=r.get_status_display %}</li>{% endfor %}</ul>{% endif %}
+{% endblock %}
